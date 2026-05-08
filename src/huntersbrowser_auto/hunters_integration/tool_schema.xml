@@ -1,0 +1,163 @@
+<tools>
+  <tool name="browser_auto">
+    <description>
+      Browser automation via accessibility tree. Navigate websites, read page structure,
+      find elements by natural language, fill forms, click buttons, and capture evidence.
+
+      HOW IT WORKS:
+      1. Call action="read_page" to get the page's accessibility tree with element refs
+      2. Read the tree — every interactive element has a ref (e.g. ref_12, ref_23)
+      3. Call action="find" with a natural language query to locate specific elements
+      4. Call action="fill"/"click"/"select" with the ref to interact
+
+      This is your PRIMARY browser tool. Use it for:
+      - Login/authentication flows
+      - Form filling (including pentest payloads)
+      - Multi-step web interactions
+      - Page analysis and reconnaissance
+      - Evidence capture (screenshots)
+
+      NO screenshots are needed for navigation — the accessibility tree gives you
+      the full page structure. Use screenshots ONLY for evidence/proof.
+    </description>
+    <parameters>
+      <parameter name="action" type="string" required="true">
+        <description>
+          Action to perform:
+          - "read_page": Get accessibility tree with element refs. Returns structured tree text.
+          - "find": Search for elements by natural language (e.g. "login button", "email input").
+          - "click": Click an element by ref (e.g. ref_12).
+          - "fill": Fill an input field by ref with a value.
+          - "select": Select a dropdown option by ref.
+          - "check": Check/uncheck a checkbox by ref.
+          - "navigate": Go to a URL.
+          - "go_back": Browser back button.
+          - "screenshot": Capture page as PNG evidence.
+          - "execute_js": Run JavaScript in page context.
+          - "get_cookies": Get session cookies.
+          - "login": Auto-login with credentials (finds fields automatically).
+          - "scroll": Scroll the page.
+          - "hover": Hover over an element by ref.
+        </description>
+      </parameter>
+      <parameter name="url" type="string" required="false">
+        <description>Target URL for navigate and login actions.</description>
+      </parameter>
+      <parameter name="ref" type="string" required="false">
+        <description>Element reference ID from read_page (e.g. "ref_12"). Required for click, fill, select, check, hover.</description>
+      </parameter>
+      <parameter name="value" type="string" required="false">
+        <description>Value to fill into an input field. Required for fill action.</description>
+      </parameter>
+      <parameter name="query" type="string" required="false">
+        <description>Natural language search query for find action (e.g. "login button", "password field", "submit").</description>
+      </parameter>
+      <parameter name="expression" type="string" required="false">
+        <description>JavaScript expression for execute_js action.</description>
+      </parameter>
+      <parameter name="filter" type="string" required="false">
+        <description>Filter for read_page: "all" (default) or "interactive" (buttons, inputs, links only).</description>
+      </parameter>
+      <parameter name="option" type="string" required="false">
+        <description>Option text for select action (visible label text).</description>
+      </parameter>
+      <parameter name="username" type="string" required="false">
+        <description>Username for login action. If not provided, uses credential store.</description>
+      </parameter>
+      <parameter name="password" type="string" required="false">
+        <description>Password for login action. If not provided, uses credential store.</description>
+      </parameter>
+      <parameter name="full_page" type="boolean" required="false">
+        <description>If true, screenshot captures the full scrollable page. Default: false (viewport only).</description>
+      </parameter>
+    </parameters>
+    <returns type="dict">
+      <description>
+        Action-specific response. Always includes "success" (bool) and "error" (string or null).
+        read_page returns: tree (text), url, title, interactive_count, total_count.
+        find returns: results (list of {ref, role, name, confidence}), count.
+        navigate returns: url, title, cookies_count.
+        screenshot returns: screenshot (base64 PNG), size_bytes.
+        login returns: url, cookies_count, strategy.
+      </description>
+    </returns>
+    <notes>
+      WORKFLOW — always follow this pattern:
+      1. navigate to the target URL
+      2. read_page with filter="interactive" to see what's on the page
+      3. find elements by description (e.g. "username input", "submit button")
+      4. fill / click / select to interact
+      5. read_page again to verify the result
+      6. screenshot for evidence when you find something interesting
+
+      IMPORTANT:
+      - Call read_page BEFORE clicking or filling — you need fresh refs
+      - Refs are only valid until the next read_page call
+      - If a click causes navigation, call read_page again for new refs
+      - Use filter="interactive" to reduce noise (only buttons, inputs, links)
+      - For login flows, prefer action="login" which auto-finds fields
+      - Screenshots are for EVIDENCE only, not for navigation
+      - Cookies are automatically shared with other tools (curl, terminal_execute)
+    </notes>
+    <examples>
+      <example>
+        <description>Read a page and find interactive elements</description>
+        <invocation>
+          <parameter name="action">navigate</parameter>
+          <parameter name="url">https://target.com/login</parameter>
+        </invocation>
+        <invocation>
+          <parameter name="action">read_page</parameter>
+          <parameter name="filter">interactive</parameter>
+        </invocation>
+      </example>
+      <example>
+        <description>Find and click a button</description>
+        <invocation>
+          <parameter name="action">find</parameter>
+          <parameter name="query">submit button</parameter>
+        </invocation>
+        <invocation>
+          <parameter name="action">click</parameter>
+          <parameter name="ref">ref_15</parameter>
+        </invocation>
+      </example>
+      <example>
+        <description>Fill a login form with SQL injection payload</description>
+        <invocation>
+          <parameter name="action">find</parameter>
+          <parameter name="query">username input</parameter>
+        </invocation>
+        <invocation>
+          <parameter name="action">fill</parameter>
+          <parameter name="ref">ref_8</parameter>
+          <parameter name="value">' OR 1=1--</parameter>
+        </invocation>
+        <invocation>
+          <parameter name="action">find</parameter>
+          <parameter name="query">login button</parameter>
+        </invocation>
+        <invocation>
+          <parameter name="action">click</parameter>
+          <parameter name="ref">ref_12</parameter>
+        </invocation>
+      </example>
+      <example>
+        <description>Auto-login with provided credentials</description>
+        <invocation>
+          <parameter name="action">login</parameter>
+          <parameter name="url">https://target.com/login</parameter>
+          <parameter name="username">admin</parameter>
+          <parameter name="password">password123</parameter>
+        </invocation>
+      </example>
+      <example>
+        <description>Capture evidence screenshot</description>
+        <invocation>
+          <parameter name="action">screenshot</parameter>
+          <parameter name="full_page">true</parameter>
+        </invocation>
+      </example>
+    </examples>
+  </tool>
+</tools>

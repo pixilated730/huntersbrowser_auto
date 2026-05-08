@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Virtual envs
+venv/
+.venv/
+env/
+ENV/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Dev evidence / screenshots (keep src clean)
+evidence_*.png
+proof_*.png
+*_screenshot.png
+test_evidence.png
+x_screenshot.png
+
+# Findings dump (dev-only)
+FINDINGS_4B_MODEL.md
+
+# Browser session artifacts
+browser_sessions/
+playwright-report/
+test-results/
+
+# Dev test-run artifacts (screenshots from local benchmark runs)
+tests/_4b_runs/
+tests/_runs/
+tests/runs/
+
+# Logs
+*.log
+logs/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
